@@ -1,0 +1,298 @@
+```html
+<!DOCTYPE html>
+<html lang="si" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Trade & Flip Analyzer SL | Google Live Market Valuation</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter, Noto Sans Sinhala & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+Sinhala:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Marked.js for clean Markdown formatting -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans Sinhala"', 'Inter', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        xmDark: '#0b0e14',
+                        xmPanel: '#131722',
+                        xmCard: '#1e222d',
+                        xmBorder: '#2a2e39',
+                        xmRed: '#d91e2a',
+                        xmGreen: '#089981',
+                        xmSell: '#f23645',
+                        xmTextMuted: '#868993',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0b0e14;
+            color: #e0e3eb;
+            font-family: 'Noto Sans Sinhala', 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b0e14;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2a2e39;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3e4454;
+        }
+
+        .markdown-body p { margin-bottom: 0.65rem; line-height: 1.7; }
+        .markdown-body p:last-child { margin-bottom: 0; }
+        .markdown-body ul { list-style-type: disc; padding-left: 1.35rem; margin-bottom: 0.75rem; space-y: 0.25rem; }
+        .markdown-body ol { list-style-type: decimal; padding-left: 1.35rem; margin-bottom: 0.75rem; }
+        .markdown-body strong { color: #ffffff; font-weight: 700; }
+        .markdown-body h3, .markdown-body h4 { color: #ffffff; font-weight: 700; margin-top: 0.85rem; margin-bottom: 0.35rem; font-size: 1rem; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-xmDark text-gray-200">
+
+    <!-- Toast Notification Container (Replaces alert()) -->
+    <div id="toast-container" class="fixed top-16 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- TOP NAVIGATION HEADER -->
+    <header class="bg-xmPanel border-b border-xmBorder px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-40 shadow-lg shadow-black/30">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-xmRed to-red-800 flex items-center justify-center shadow-lg shadow-red-900/30 border border-red-400/20">
+                <i class="fa-solid fa-magnifying-glass-dollar text-white text-lg"></i>
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="font-bold text-white text-base sm:text-lg tracking-tight">AI Trade & Flip <span class="text-xmRed">SL</span></span>
+                    <span class="text-[10px] font-mono font-semibold uppercase px-2 py-0.5 rounded bg-xmCard text-gray-300 border border-xmBorder">LKR Live</span>
+                </div>
+                <p class="text-[11px] text-xmTextMuted">ශ්‍රී ලංකාවේ සත්‍ය වෙළඳපොළ මිල සහ ලාභ/අලාභ විශ්ලේෂකය</p>
+            </div>
+        </div>
+
+        <!-- Live Google Search Connected Status Badge -->
+        <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2 bg-xmDark/90 border border-xmGreen/40 px-3.5 py-1.5 rounded-full shadow-inner">
+                <span class="relative flex h-2.5 w-2.5">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-xmGreen opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-xmGreen"></span>
+                </span>
+                <i class="fa-brands fa-google text-xs text-white"></i>
+                <span class="text-xs font-medium text-xmGreen">Live Google Search Connected</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+        <!-- LEFT COLUMN (4 COLS): STRUCTURED DEAL CALCULATOR & QUICK PRESETS -->
+        <aside class="lg:col-span-4 flex flex-col gap-4">
+
+            <!-- Structured Quick Calculator Helper -->
+            <div class="bg-xmPanel rounded-2xl border border-xmBorder p-4 sm:p-5 shadow-xl">
+                <div class="flex items-center justify-between mb-3 pb-2.5 border-b border-xmBorder">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-calculator text-xmRed"></i>
+                        <h2 class="font-bold text-sm text-white">Quick Deal Calculator (පහසු ගණකය)</h2>
+                    </div>
+                    <button onclick="clearCalculatorInputs()" class="text-[11px] text-xmTextMuted hover:text-white transition">Clear</button>
+                </div>
+
+                <p class="text-xs text-xmTextMuted mb-3 leading-relaxed">
+                    භාණ්ඩය/වාහනය, ගන්නා මිල සහ අලුත්වැඩියා වියදම ඇතුළත් කර Google හරහා සත්‍ය වෙළඳපොළ මිල පරීක්ෂා කරන්න.
+                </p>
+
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-medium text-gray-300 mb-1">භාණ්ඩය හෝ වාහනය (Item / Vehicle Model)</label>
+                        <input id="calc-item" type="text" placeholder="උදා: Bajaj Pulsar 135 BCJ 4856" class="w-full bg-xmDark border border-xmBorder rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-xmTextMuted focus:border-xmRed focus:outline-none transition">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-xs font-medium text-gray-300 mb-1">ගන්නා මිල (Buy - LKR)</label>
+                            <input id="calc-buy" type="number" placeholder="200000" class="w-full bg-xmDark border border-xmBorder rounded-xl px-3 py-2.5 font-mono text-xs sm:text-sm text-white placeholder-xmTextMuted focus:border-xmRed focus:outline-none transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-300 mb-1">හදන්න යන වියදම (Repair)</label>
+                            <input id="calc-repair" type="number" placeholder="40000" class="w-full bg-xmDark border border-xmBorder rounded-xl px-3 py-2.5 font-mono text-xs sm:text-sm text-white placeholder-xmTextMuted focus:border-xmRed focus:outline-none transition">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-gray-300 mb-1">අමතර විස්තර (Optional Details)</label>
+                        <input id="calc-notes" type="text" placeholder="උදා: එන්ජින් රෙපයාර්, ටයර් දෙකක් දාන්න තියෙනවා" class="w-full bg-xmDark border border-xmBorder rounded-xl px-3.5 py-2 text-xs text-white placeholder-xmTextMuted focus:border-xmRed focus:outline-none transition">
+                    </div>
+
+                    <!-- Live Total Investment Preview -->
+                    <div class="bg-xmDark/90 border border-xmBorder rounded-xl p-3 flex items-center justify-between">
+                        <span class="text-xs text-xmTextMuted">මුළු ආයෝජනය (Total Cost):</span>
+                        <span id="calc-total-preview" class="font-mono font-bold text-sm sm:text-base text-white">Rs. 0</span>
+                    </div>
+
+                    <button onclick="submitCalculatorQuery()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-xmRed to-red-700 hover:from-red-600 hover:to-red-700 text-white font-semibold text-xs sm:text-sm shadow-lg shadow-red-950/40 transition flex items-center justify-center gap-2 active:scale-[0.99]">
+                        <i class="fa-brands fa-google"></i>
+                        <span>Google වෙතින් සත්‍ය මිල සොයා බලන්න</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quick Preset Examples in Sinhala -->
+            <div class="bg-xmPanel rounded-2xl border border-xmBorder p-4 shadow-xl">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-xmTextMuted mb-2.5 flex items-center gap-1.5">
+                    <i class="fa-solid fa-bolt text-amber-400"></i>
+                    <span>උදාහරණ ප්‍රශ්න (Click to Test)</span>
+                </h3>
+                <div class="space-y-2">
+                    <button onclick="applyPreset('pulser 135 BCJ 4856 වගේ බයික් එකක දැන් මම ලක්ෂ 2 වගේ ගානක් දීලා ගත්තොත් එක 40000 ට හදලා විකුණුවොත් දැන් වෙළඳ පොළ මුදල කීයද? මට ලාභයක් තියෙයිද?', 'Bajaj Pulsar 135 BCJ', 200000, 40000)" class="w-full text-left p-2.5 rounded-xl bg-xmCard hover:bg-xmBorder/80 border border-xmBorder transition group">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-[11px] font-bold text-xmGreen">🏍️ Pulsar 135 BCJ Flip</span>
+                            <i class="fa-solid fa-arrow-right text-[10px] text-xmTextMuted group-hover:text-white transition"></i>
+                        </div>
+                        <p class="text-xs text-gray-300 line-clamp-2">"pulser 135 BCJ 4856 වගේ බයික් එකක දැන් මම ලක්ෂ 2 වගේ ගානක් දීලා ගත්තොත් එක 40000 ට හදලා විකුණුවොත් දැන් වෙළඳ පොළ මුදල..."</p>
+                    </button>
+
+                    <button onclick="applyPreset('iPhone 13 128GB Used එකක් රුපියල් 115,000 ට අරගෙන බැටරිය රුපියල් 15,000 ට මාරු කරලා විකුණුවොත් දැන් ලංකාවේ මාකට් ප්‍රයිස් එක කීයද?', 'iPhone 13 128GB Used', 115000, 15000)" class="w-full text-left p-2.5 rounded-xl bg-xmCard hover:bg-xmBorder/80 border border-xmBorder transition group">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-[11px] font-bold text-indigo-400">📱 iPhone 13 Battery Flip</span>
+                            <i class="fa-solid fa-arrow-right text-[10px] text-xmTextMuted group-hover:text-white transition"></i>
+                        </div>
+                        <p class="text-xs text-gray-300 line-clamp-2">"iPhone 13 128GB Used එකක් 115,000 ට අරගෙන බැටරිය 15,000 ට මාරු කරලා විකුණුවොත් දැන් ලංකාවේ මාකට් ප්‍රයිස් එක කීයද?"</p>
+                    </button>
+
+                    <button onclick="applyPreset('Suzuki Alto 2015 (CAK / CAL number) කාර් එකක් ලක්ෂ 28 කට අරගෙන පේන්ට් සහ ටයර් වලට ලක්ෂ 1.5 ක් වියදම් කරලා විකුණුවොත් දැන් වෙළඳපොළ මිල කීයද?', 'Suzuki Alto 2015 CAK', 2800000, 150000)" class="w-full text-left p-2.5 rounded-xl bg-xmCard hover:bg-xmBorder/80 border border-xmBorder transition group">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-[11px] font-bold text-amber-400">🚗 Suzuki Alto 2015 Flip</span>
+                            <i class="fa-solid fa-arrow-right text-[10px] text-xmTextMuted group-hover:text-white transition"></i>
+                        </div>
+                        <p class="text-xs text-gray-300 line-clamp-2">"Suzuki Alto 2015 කාර් එකක් ලක්ෂ 28 කට අරගෙන ලක්ෂ 1.5 ක් වියදම් කරලා විකුණුවොත් දැන් වෙළඳපොළ මිල කීයද?"</p>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Deal History Sidebar Card -->
+            <div class="bg-xmPanel rounded-2xl border border-xmBorder p-4 shadow-xl flex-1 flex flex-col min-h-[180px]">
+                <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-xmBorder">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-xmTextMuted flex items-center gap-1.5">
+                        <i class="fa-solid fa-clock-rotate-left text-gray-400"></i>
+                        <span>පෙර පරීක්ෂා කළ ගනුදෙනු (History)</span>
+                    </h3>
+                    <button onclick="clearHistory()" id="clear-history-btn" class="hidden text-[11px] text-xmSell hover:underline">Clear All</button>
+                </div>
+                <div id="history-list" class="space-y-2 overflow-y-auto max-h-[240px] pr-1">
+                    <p class="text-xs text-xmTextMuted text-center py-6">තවමත් පරීක්ෂා කළ ගනුදෙනු නොමැත.</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- RIGHT COLUMN (8 COLS): MAIN AI PROMPT & STRUCTURED GOOGLE-GROUNDED RESULTS -->
+        <section class="lg:col-span-8 flex flex-col gap-4">
+
+            <!-- Main Free-Form AI Prompt Box -->
+            <div class="bg-xmPanel rounded-2xl border border-xmBorder p-4 sm:p-5 shadow-xl">
+                <div class="flex items-center justify-between mb-2">
+                    <label for="main-ai-prompt" class="text-xs sm:text-sm font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-comments-dollar text-xmGreen"></i>
+                        <span>ඔබට දැනගැනීමට අවශ්‍ය ඕනෑම දෙයක් සිංහලෙන් හෝ English වලින් අසන්න:</span>
+                    </label>
+                </div>
+
+                <form onsubmit="handleMainPromptSubmit(event)" class="space-y-3">
+                    <textarea id="main-ai-prompt" rows="3" placeholder="උදා: pulser 135 BCJ 4856 වගේ බයික් එකක දැන් මම ලක්ෂ 2 වගේ ගානක් දීලා ගත්තොත් එක 40000 ට හදලා විකුණුවොත් දැන් වෙළඳ පොළ මුදල කීයද?" class="w-full bg-xmDark border border-xmBorder rounded-xl p-3.5 text-xs sm:text-sm text-white placeholder-xmTextMuted focus:border-xmGreen focus:outline-none transition resize-none leading-relaxed"></textarea>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 text-[11px] text-xmTextMuted">
+                            <i class="fa-solid fa-shield-halved text-xmGreen"></i>
+                            <span>ikman.lk, Riyasewana, Patpat ඇතුළු Google සජීවී දත්ත පරීක්ෂා කෙරේ</span>
+                        </div>
+
+                        <button type="submit" id="main-submit-btn" class="px-5 py-2.5 rounded-xl bg-xmGreen hover:bg-emerald-600 text-white font-bold text-xs sm:text-sm shadow-lg shadow-emerald-950/40 transition flex items-center gap-2 active:scale-[0.98]">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <span>වෙළඳපොළ මිල සහ ලාභය බලන්න</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Loading State Indicator -->
+            <div id="loading-panel" class="hidden bg-xmPanel rounded-2xl border border-xmGreen/40 p-8 text-center shadow-xl">
+                <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-xmGreen/15 text-xmGreen mb-3">
+                    <i class="fa-solid fa-circle-notch fa-spin text-2xl"></i>
+                </div>
+                <h3 class="font-bold text-white text-sm sm:text-base mb-1">Google Search හරහා ශ්‍රී ලංකාවේ සජීවී වෙළඳපොළ මිල ගණන් පරීක්ෂා කරමින් පවතී...</h3>
+                <p class="text-xs text-xmTextMuted">ikman.lk, Riyasewana සහ වෙනත් වෙබ් අඩවි වල නවතම දැන්වීම් විශ්ලේෂණය කරමින් සිටී.</p>
+            </div>
+
+            <!-- Empty Initial Welcome State -->
+            <div id="empty-state-panel" class="bg-xmPanel/60 rounded-2xl border border-dashed border-xmBorder p-8 text-center flex-1 flex flex-col items-center justify-center min-h-[340px]">
+                <div class="w-14 h-14 rounded-2xl bg-xmCard border border-xmBorder flex items-center justify-center text-xmTextMuted mb-3">
+                    <i class="fa-solid fa-scale-balanced text-2xl"></i>
+                </div>
+                <h3 class="font-bold text-white text-base mb-1.5">සත්‍ය වෙළඳපොළ මිල සහ ලාභ විශ්ලේෂණය</h3>
+                <p class="text-xs sm:text-sm text-xmTextMuted max-w-lg leading-relaxed mb-4">
+                    ඔබ මිලදී ගැනීමට හෝ අලුත්වැඩියා කර විකිණීමට බලාපොරොත්තු වන ඕනෑම බයික් එකක්, කාර් එකක්, දුරකථනයක් හෝ භාණ්ඩයක් ගැන ඉහත කොටුවේ සඳහන් කරන්න. Google සෙවුම හරහා ශ්‍රී ලංකාවේ දැනට පවතින සැබෑ මිල ගණන් සහ ඔබට ලැබෙන ශුද්ධ ලාභය/අලාභය මෙහි පෙන්වනු ඇත.
+                </p>
+                <button onclick="applyPreset('pulser 135 BCJ 4856 වගේ බයික් එකක දැන් මම ලක්ෂ 2 වගේ ගානක් දීලා ගත්තොත් එක 40000 ට හදලා විකුණුවොත් දැන් වෙළඳ පොළ මුදල කීයද?', 'Bajaj Pulsar 135 BCJ 4856', 200000, 40000)" class="px-4 py-2 rounded-xl bg-xmCard hover:bg-xmBorder border border-xmBorder text-xs font-medium text-white transition flex items-center gap-2">
+                    <i class="fa-solid fa-play text-xmGreen text-[10px]"></i>
+                    <span>Pulsar 135 BCJ උදාහරණය පරීක්ෂා කරන්න</span>
+                </button>
+            </div>
+
+            <!-- STRUCTURED RESULTS CONTAINER (Hidden until query runs) -->
+            <div id="results-panel" class="hidden space-y-4">
+
+                <!-- 1. Top 3 Financial Metric Summary Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <!-- Card A: Current SL Market Value Range -->
+                    <div class="bg-xmPanel rounded-2xl border border-xmBorder p-4 relative overflow-hidden">
+                        <div class="flex items-center justify-between text-xs text-xmTextMuted mb-1">
+                            <span>වත්මන් වෙළඳපොළ මිල (Market Price)</span>
+                            <i class="fa-solid fa-tag text-indigo-400"></i>
+                        </div>
+                        <div id="res-market-range" class="font-mono font-bold text-base sm:text-lg text-white mt-1">
+                            Rs. 270,000 - 310,000
+                        </div>
+                        <div id="res-market-avg" class="text-[11px] text-indigo-300 mt-1 font-mono">
+                            සාමාන්‍ය අගය: Rs. 290,000
+                        </div>
+                    </div>
+
+                    <!-- Card B: Total Investment Cost -->
+                    <div class="bg-xmPanel rounded-2xl border border-xmBorder p-4 relative overflow-hidden">
+                        <div class="flex items-center justify-between text-xs text-xmTextMuted mb-1">
+                            <span>ඔබේ මුළු වියදම (Total Cost)</span>
+                            <i class="fa-solid fa-wallet text-amber-400"></i>
+                        </div>
+                        <div id="res-total-cost" class="font-mono font-bold text-base sm:text-lg text-white mt-1">
+                            Rs. 240,000
+                        </div>
+                        <div id="res-cost-breakdown" class="text-[11px] text-xmTextMuted mt-1 font-mono">
+                            ගැනීම: 200,000 + හැදීම: 40,000
+                        </div>
+                    </div>
+
+                    <!-- Card C: Estimated Net Profit / Loss -->
+                    <div id="res-profit-card" class="bg-xmPanel rounded-2xl border border-xmGreen/40 p-4 relative overflow-hidden">
+                        <div class="flex items-center justify-between text-xs text-xmTextMuted mb-1">
+                            <span>ඇස්තමේන්තුගත ලාභය / අලාභය</span>
+                            <i id="res-profit-icon" class="fa-solid fa-arrow-trend-up text-xmGre
